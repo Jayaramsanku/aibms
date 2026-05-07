@@ -1,0 +1,990 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Dual BMS Dashboard</title>
+  <style>
+/* ─────────────────────────────────────────────
+   SMART DUAL BMS DASHBOARD – style.css
+───────────────────────────────────────────── */
+@import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&family=Exo+2:wght@300;400;600;700;800&display=swap');
+
+:root {
+  --bg-base:    #070d18;
+  --bg-card:    #0c1422;
+  --bg-card2:   #0f1929;
+  --border:     #1a2740;
+  --border-hl:  #1e3354;
+  --green:      #0ffa9c;
+  --cyan:       #00d4ff;
+  --blue:       #4a90e2;
+  --purple:     #a855f7;
+  --red:        #ff6b6b;
+  --amber:      #f59e0b;
+  --white:      #e8f0fe;
+  --muted:      #4a6280;
+  --sub:        #8aa4c0;
+  --font-main:  'Exo 2', sans-serif;
+  --font-mono:  'Share Tech Mono', monospace;
+  --font-head:  'Rajdhani', sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: var(--font-main);
+  background: var(--bg-base);
+  color: var(--white);
+  min-height: 100vh;
+  overflow-x: hidden;
+  font-size: 15px;
+}
+
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-track { background: var(--bg-base); }
+::-webkit-scrollbar-thumb { background: var(--border-hl); border-radius: 4px; }
+
+/* NAVBAR */
+.navbar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 28px;
+  background: #080f1d;
+  border-bottom: 1px solid var(--border);
+  position: sticky; top: 0; z-index: 100;
+}
+.nav-left { display: flex; align-items: center; gap: 16px; }
+.nav-right { display: flex; align-items: center; gap: 16px; }
+.logo-box {
+  width: 44px; height: 44px;
+  background: #0d1e12;
+  border: 1px solid #1a4028;
+  border-radius: 9px;
+  display: grid; place-items: center;
+  box-shadow: 0 0 14px #0ffa9c28;
+  flex-shrink: 0;
+}
+.nav-title h1 { font-family: var(--font-head); font-size: 18px; font-weight: 700; letter-spacing: 2.5px; color: var(--white); }
+.nav-title p  { font-family: var(--font-mono); font-size: 11px; color: var(--sub); letter-spacing: 1.5px; font-weight: 700; }
+.user-badge {
+  display: flex; align-items: center; gap: 6px;
+  background: #0f1929; border: 1px solid var(--border); border-radius: 6px;
+  padding: 6px 12px; font-family: var(--font-mono); font-size: 13px; color: var(--sub); font-weight: 700;
+}
+.nav-meta { display: flex; align-items: center; gap: 6px; font-family: var(--font-mono); font-size: 13px; color: var(--sub); font-weight: 700; }
+.status-badge {
+  display: flex; align-items: center; gap: 7px;
+  background: #0d2a1a; border: 1px solid #1a4a2a; border-radius: 6px;
+  padding: 6px 14px; font-family: var(--font-head); font-size: 14px; font-weight: 700;
+  letter-spacing: 2px; color: var(--green);
+}
+.status-badge .dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--green); box-shadow: 0 0 8px var(--green);
+  animation: pulse 1.5s infinite;
+}
+@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+.logout-btn {
+  display: flex; align-items: center; gap: 7px;
+  background: #2a0d0d; border: 1px solid #4a1a1a; border-radius: 6px;
+  padding: 6px 14px; font-family: var(--font-head); font-size: 14px;
+  font-weight: 700; letter-spacing: 2px; color: var(--red); cursor: pointer; transition: all .2s;
+}
+.logout-btn:hover { background: #3a1515; box-shadow: 0 0 12px #ff6b6b33; }
+
+/* KPI STRIP */
+.kpi-strip {
+  display: grid; grid-template-columns: repeat(5, 1fr);
+  gap: 14px; padding: 18px 28px;
+}
+.kpi-card {
+  background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px;
+  padding: 20px 18px; display: flex; align-items: center; gap: 16px; transition: border-color .2s;
+}
+.kpi-card:hover { border-color: var(--border-hl); }
+.kpi-icon { width: 54px; height: 54px; border-radius: 12px; display: grid; place-items: center; flex-shrink: 0; }
+.kpi-icon.green  { background: #0d2a1a; border: 1px solid #1a4028; color: var(--green); }
+.kpi-icon.cyan   { background: #0d1e2a; border: 1px solid #1a3040; color: var(--cyan); }
+.kpi-icon.blue   { background: #0d1829; border: 1px solid #1a2a40; color: var(--blue); }
+.kpi-icon.purple { background: #1a0d2a; border: 1px solid #2a1a40; color: var(--purple); }
+.kpi-icon.red    { background: #2a0d0d; border: 1px solid #401a1a; color: var(--red); }
+.kpi-label { font-family: var(--font-mono); font-size: 11px; letter-spacing: 2px; color: var(--sub); margin-bottom: 4px; font-weight: 700; }
+.kpi-value { font-family: var(--font-head); font-size: 28px; font-weight: 800; line-height: 1; margin-bottom: 4px; letter-spacing: 1px; }
+.kpi-value.green  { color: var(--green);  text-shadow: 0 0 18px #0ffa9c55; }
+.kpi-value.cyan   { color: var(--cyan);   text-shadow: 0 0 18px #00d4ff55; }
+.kpi-value.blue   { color: var(--blue);   text-shadow: 0 0 18px #4a90e255; }
+.kpi-value.purple { color: var(--purple); text-shadow: 0 0 18px #a855f755; }
+.kpi-value.red    { color: var(--red);    text-shadow: 0 0 18px #ff6b6b55; }
+.kpi-sub { font-family: var(--font-mono); font-size: 11px; letter-spacing: 1.5px; color: var(--sub); font-weight: 700; }
+
+/* MAIN GRID */
+.main-grid {
+  display: grid; grid-template-columns: 1fr 1fr 380px;
+  gap: 14px; padding: 0 28px 14px;
+}
+.battery-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; padding: 20px; }
+.bat-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+.bat-label { font-family: var(--font-head); font-size: 16px; font-weight: 800; letter-spacing: 3px; color: var(--sub); }
+.online-chip {
+  background: #0d2a1a; border: 1px solid #1a4028; border-radius: 4px;
+  padding: 3px 10px; font-family: var(--font-mono); font-size: 12px;
+  letter-spacing: 2px; color: var(--green); font-weight: 700;
+}
+.online-chip.offline { background: #2a0d0d; border-color: #401a1a; color: var(--red); }
+.bat-body { display: flex; gap: 18px; align-items: center; margin-bottom: 22px; }
+.bat-icon-wrap { flex-shrink: 0; }
+.bat-icon { border-radius: 12px; display: flex; align-items: center; justify-content: center; padding: 6px; }
+.bat-icon.green-bat { background: linear-gradient(160deg, #0d2a1a, #0ffa9c18); border: 1.5px solid #1a5a32; box-shadow: 0 0 24px #0ffa9c28; }
+.bat-icon.blue-bat  { background: linear-gradient(160deg, #0d1e2a, #00d4ff18); border: 1.5px solid #1a3a6a; box-shadow: 0 0 24px #00d4ff28; }
+.bat-metrics { flex: 1; display: flex; flex-direction: column; gap: 10px; }
+.metric-row { display: flex; align-items: center; gap: 10px; }
+.metric-label { flex: 1; font-family: var(--font-mono); font-size: 12px; letter-spacing: 1.5px; color: var(--sub); font-weight: 700; }
+.metric-value { font-family: var(--font-head); font-size: 20px; font-weight: 800; letter-spacing: 1px; }
+.metric-value.green { color: var(--green); text-shadow: 0 0 10px #0ffa9c44; }
+.metric-value.cyan  { color: var(--cyan);  text-shadow: 0 0 10px #00d4ff44; }
+.soc-bar-wrap { display: flex; justify-content: space-between; align-items: center; margin-bottom: 7px; }
+.soc-bar-label { font-family: var(--font-mono); font-size: 12px; letter-spacing: 2px; color: var(--sub); font-weight: 700; }
+.soc-bar-pct { font-family: var(--font-head); font-size: 16px; font-weight: 800; }
+.soc-bar-pct.green { color: var(--green); }
+.soc-bar-pct.cyan  { color: var(--cyan); }
+.soc-bar-track { height: 7px; background: var(--border); border-radius: 4px; overflow: hidden; }
+.soc-bar-fill { height: 100%; border-radius: 4px; transition: width .5s ease; }
+.soc-bar-fill.green { background: linear-gradient(90deg, #0ffa9c88, #0ffa9c); box-shadow: 0 0 8px var(--green); }
+.soc-bar-fill.cyan  { background: linear-gradient(90deg, #00d4ff88, #00d4ff); box-shadow: 0 0 8px var(--cyan); }
+
+/* SYSTEM STATUS */
+.system-status-card {
+  background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px;
+  padding: 28px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+}
+.shield-wrap { position: relative; }
+.shield-ring {
+  width: 100px; height: 100px;
+  border: 2px solid #0ffa9c44; border-radius: 50%;
+  display: grid; place-items: center;
+  box-shadow: 0 0 22px #0ffa9c22, inset 0 0 22px #0ffa9c11;
+  animation: shield-pulse 3s ease-in-out infinite;
+}
+@keyframes shield-pulse {
+  0%, 100% { box-shadow: 0 0 22px #0ffa9c22, inset 0 0 22px #0ffa9c11; }
+  50%       { box-shadow: 0 0 40px #0ffa9c44, inset 0 0 32px #0ffa9c22; }
+}
+.system-label-sub { font-family: var(--font-mono); font-size: 12px; letter-spacing: 2.5px; color: var(--sub); font-weight: 700; }
+.system-value { font-family: var(--font-head); font-size: 34px; font-weight: 800; color: var(--green); letter-spacing: 4px; text-shadow: 0 0 24px #0ffa9c66; }
+.section-label { font-family: var(--font-mono); font-size: 13px; letter-spacing: 2.5px; color: var(--sub); margin-bottom: 16px; display: flex; align-items: center; gap: 8px; font-weight: 700; }
+
+/* BOTTOM STRIP */
+.bottom-strip { display: grid; grid-template-columns: 1fr 380px; gap: 14px; padding: 0 28px 14px; }
+.alerts-card, .opmode-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; padding: 20px; }
+.alerts-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+.alert-item { display: flex; flex-direction: column; align-items: center; gap: 10px; font-family: var(--font-mono); font-size: 12px; letter-spacing: 1.2px; color: var(--white); text-align: center; font-weight: 700; }
+.alert-icon { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; }
+.alert-icon.ok   { background: #0d2a1a; border: 1px solid #1a4028; }
+.alert-icon.warn { background: #2a1a0d; border: 1px solid #4a3010; color: var(--amber); }
+.alert-icon.err  { background: #2a0d0d; border: 1px solid #401a1a; color: var(--red); }
+.live-badge { background: #0d1e2a; border: 1px solid #1a3040; border-radius: 4px; padding: 2px 7px; font-size: 10px; color: var(--cyan); letter-spacing: 1px; font-weight: 700; }
+.opmode-inner { display: flex; align-items: center; gap: 16px; background: #12102a; border: 1px solid #2a1a4a; border-radius: 12px; padding: 16px 18px; }
+.opmode-icon { width: 46px; height: 46px; border-radius: 50%; background: #1a0d2a; border: 1px solid #2a1a40; display: grid; place-items: center; flex-shrink: 0; }
+.opmode-sub { font-family: var(--font-mono); font-size: 12px; letter-spacing: 2px; color: var(--sub); margin-bottom: 5px; font-weight: 700; }
+.opmode-value { font-family: var(--font-head); font-size: 28px; font-weight: 800; color: var(--purple); letter-spacing: 2.5px; text-shadow: 0 0 18px #a855f755; }
+
+/* CHART SECTION */
+.chart-section { display: grid; grid-template-columns: 1fr 380px; gap: 14px; padding: 0 28px 14px; }
+.chart-card, .ai-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; padding: 20px; }
+.chart-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+.chart-badge { background: #0d1e2a; border: 1px solid #1a3040; border-radius: 4px; padding: 4px 12px; font-family: var(--font-mono); font-size: 12px; color: var(--cyan); letter-spacing: 1.5px; font-weight: 700; }
+.chart-wrap { position: relative; height: 200px; }
+.chart-legend { display: flex; align-items: center; gap: 22px; margin-top: 14px; font-family: var(--font-mono); font-size: 12px; color: var(--sub); font-weight: 700; }
+.legend-dot { width: 14px; height: 14px; border-radius: 3px; }
+.legend-dot.green-dot { background: var(--green); }
+.legend-dot.blue-dot  { background: var(--cyan); }
+
+/* AI CARD */
+.ai-body { display: flex; align-items: flex-start; gap: 16px; margin-bottom: 22px; }
+.ai-icon-box { width: 66px; height: 66px; background: #1a0d2a; border: 1px solid #2a1a40; border-radius: 14px; display: grid; place-items: center; position: relative; flex-shrink: 0; }
+.ai-dot { position: absolute; top: 7px; right: 7px; width: 9px; height: 9px; background: var(--purple); border-radius: 50%; box-shadow: 0 0 10px var(--purple); animation: pulse 1.5s infinite; }
+.ai-label { font-family: var(--font-mono); font-size: 11px; letter-spacing: 2px; color: var(--sub); margin-bottom: 4px; font-weight: 700; }
+.ai-health { font-family: var(--font-head); font-size: 32px; font-weight: 800; color: var(--green); letter-spacing: 2.5px; margin-bottom: 5px; }
+.ai-pred { font-family: var(--font-mono); font-size: 13px; color: var(--white); margin-bottom: 3px; font-weight: 700; }
+.ai-risk { font-family: var(--font-mono); font-size: 12px; color: var(--sub); font-weight: 700; }
+.confidence-label { display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 12px; color: var(--sub); margin-bottom: 7px; font-weight: 700; }
+.confidence-pct { color: var(--purple); font-size: 14px; font-weight: 800; }
+.confidence-track { height: 5px; background: var(--border); border-radius: 3px; overflow: hidden; }
+.confidence-fill { height: 100%; background: linear-gradient(90deg, #a855f788, #a855f7); border-radius: 3px; box-shadow: 0 0 8px var(--purple); transition: width .5s ease; }
+
+/* LOGS */
+.logs-section { padding: 0 28px 14px; }
+.logs-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; padding: 20px; }
+.logs-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+.audit-btn { background: transparent; border: 1px solid var(--border-hl); border-radius: 4px; padding: 5px 14px; font-family: var(--font-mono); font-size: 12px; letter-spacing: 2px; color: var(--cyan); cursor: pointer; font-weight: 700; transition: all .2s; }
+.audit-btn:hover { background: #0d1e2a; }
+.logs-list { list-style: none; display: flex; flex-direction: column; }
+.log-item { display: flex; align-items: center; gap: 14px; padding: 12px 0; border-bottom: 1px solid var(--border); font-family: var(--font-mono); font-size: 13px; color: var(--white); font-weight: 700; }
+.log-item:last-child { border-bottom: none; }
+.log-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+.log-dot.ok   { background: var(--green); box-shadow: 0 0 7px var(--green); }
+.log-dot.warn { background: var(--amber); box-shadow: 0 0 7px var(--amber); }
+.log-dot.info { background: var(--cyan);  box-shadow: 0 0 7px var(--cyan); }
+.log-dot.err  { background: var(--red);   box-shadow: 0 0 7px var(--red); }
+.log-time { margin-left: auto; color: var(--sub); font-size: 12px; flex-shrink: 0; font-weight: 700; }
+
+/* FOOTER */
+.footer { text-align: center; padding: 18px; font-family: var(--font-mono); font-size: 12px; letter-spacing: 3px; color: var(--sub); border-top: 1px solid var(--border); font-weight: 700; }
+
+/* RESPONSIVE */
+@media (max-width: 1280px) {
+  .kpi-strip  { grid-template-columns: repeat(3, 1fr); }
+  .main-grid  { grid-template-columns: 1fr 1fr; }
+  .system-status-card { grid-column: 1 / -1; }
+  .bottom-strip, .chart-section { grid-template-columns: 1fr; }
+}
+@media (max-width: 768px) {
+  .kpi-strip  { grid-template-columns: repeat(2, 1fr); }
+  .main-grid  { grid-template-columns: 1fr; }
+  .alerts-grid { grid-template-columns: repeat(2, 1fr); }
+  .navbar { flex-wrap: wrap; gap: 10px; }
+}
+  </style>
+</head>
+<body>
+
+  <!-- ── TOP NAV ── -->
+  <header class="navbar">
+    <div class="nav-left">
+      <div class="logo-box">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0ffa9c" stroke-width="2.5"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+      </div>
+      <div class="nav-title">
+        <h1>SMART DUAL BMS DASHBOARD</h1>
+        <p>REAL-TIME MONITORING &amp; INTELLIGENT BATTERY MANAGEMENT</p>
+      </div>
+      <div class="user-badge">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+        <span id="user-email">user@example.com</span>
+      </div>
+    </div>
+    <div class="nav-right">
+      <div class="nav-meta">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        <span id="current-date">MAY 7, 2026</span>
+      </div>
+      <div class="nav-meta">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        <span id="current-time">00:00:00 AM</span>
+      </div>
+      <div class="status-badge online">
+        <span class="dot"></span>ONLINE
+      </div>
+      <button class="logout-btn" onclick="handleLogout()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        LOGOUT
+      </button>
+    </div>
+  </header>
+
+  <!-- ── KPI STRIP ── -->
+  <section class="kpi-strip">
+    <div class="kpi-card">
+      <div class="kpi-icon green">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="18" height="11" rx="2"/><path d="M22 11v2"/></svg>
+      </div>
+      <div>
+        <p class="kpi-label">ACTIVE BATTERY</p>
+        <h2 class="kpi-value green" id="kpi-active-battery">Battery 1</h2>
+        <p class="kpi-sub">IN USE</p>
+      </div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-icon cyan">
+        <div class="soc-ring" id="soc-ring">
+          <svg viewBox="0 0 36 36" width="44" height="44">
+            <circle cx="18" cy="18" r="15" fill="none" stroke="#1e2a3a" stroke-width="3"/>
+            <circle id="soc-circle" cx="18" cy="18" r="15" fill="none" stroke="#00d4ff" stroke-width="3"
+              stroke-dasharray="60 94.2" stroke-dashoffset="23.55" stroke-linecap="round"
+              transform="rotate(-90 18 18)"/>
+          </svg>
+        </div>
+      </div>
+      <div>
+        <p class="kpi-label">TOTAL SOC</p>
+        <h2 class="kpi-value cyan" id="kpi-total-soc">60%</h2>
+        <p class="kpi-sub">STATE OF CHARGE</p>
+      </div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-icon blue">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+      </div>
+      <div>
+        <p class="kpi-label">LOAD VOLTAGE</p>
+        <h2 class="kpi-value blue" id="kpi-load-voltage">24.44 V</h2>
+        <p class="kpi-sub">TOTAL OUTPUT VOLTAGE</p>
+      </div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-icon purple">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      </div>
+      <div>
+        <p class="kpi-label">CURRENT</p>
+        <h2 class="kpi-value purple" id="kpi-current">-1.88 A</h2>
+        <p class="kpi-sub" id="kpi-current-status">DISCHARGING</p>
+      </div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-icon red">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"/></svg>
+      </div>
+      <div>
+        <p class="kpi-label">TEMPERATURE</p>
+        <h2 class="kpi-value red" id="kpi-temperature">31.5°C</h2>
+        <p class="kpi-sub">NORMAL</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── MAIN GRID ── -->
+  <section class="main-grid">
+    <!-- Battery 1 Card -->
+    <div class="battery-card" id="bat1-card">
+      <div class="bat-header">
+        <span class="bat-label">BATTERY 1</span>
+        <span class="online-chip" id="bat1-status">ONLINE</span>
+      </div>
+      <div class="bat-body">
+        <div class="bat-icon-wrap" id="bat1-icon">
+          <div class="bat-icon green-bat">
+            <svg viewBox="0 0 60 110" width="72" height="110" xmlns="http://www.w3.org/2000/svg">
+              <rect x="18" y="2" width="24" height="8" rx="3" fill="#0ffa9c" opacity="0.6"/>
+              <rect x="4" y="10" width="52" height="96" rx="7" fill="none" stroke="#0ffa9c" stroke-width="2.5"/>
+              <clipPath id="fill1"><rect x="6" y="12" width="48" height="92" rx="5"/></clipPath>
+              <rect id="bat1-fill-rect" x="6" y="12" width="48" height="92" rx="5"
+                fill="url(#greenGrad)" clip-path="url(#fill1)"
+                transform-origin="6 104"
+                style="transform: scaleY(0.72)"/>
+              <defs>
+                <linearGradient id="greenGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#0ffa9c" stop-opacity="0.9"/>
+                  <stop offset="100%" stop-color="#0ffa9c" stop-opacity="0.3"/>
+                </linearGradient>
+              </defs>
+              <text id="bat1-soc-icon" x="30" y="70" text-anchor="middle" dominant-baseline="middle"
+                font-family="'Rajdhani', sans-serif" font-size="20" font-weight="700" fill="white">72%</text>
+              <text x="30" y="42" text-anchor="middle" dominant-baseline="middle"
+                font-size="18" fill="white" opacity="0.7">&#9889;</text>
+            </svg>
+          </div>
+        </div>
+        <div class="bat-metrics">
+          <div class="metric-row">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#7a8fa6" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            <span class="metric-label">VOLTAGE</span>
+            <span class="metric-value green" id="bat1-voltage">12.35V</span>
+          </div>
+          <div class="metric-row">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#7a8fa6" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+            <span class="metric-label">CURRENT</span>
+            <span class="metric-value green" id="bat1-current">-1.36A</span>
+          </div>
+          <div class="metric-row">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#7a8fa6" stroke-width="2"><path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"/></svg>
+            <span class="metric-label">TEMP</span>
+            <span class="metric-value green" id="bat1-temp">31.5°C</span>
+          </div>
+          <div class="metric-row">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#7a8fa6" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+            <span class="metric-label">HEALTH</span>
+            <span class="metric-value green" id="bat1-health">Good</span>
+          </div>
+        </div>
+      </div>
+      <div class="soc-bar-wrap">
+        <span class="soc-bar-label">SOC PROGRESS</span>
+        <span class="soc-bar-pct green" id="bat1-soc-pct">72%</span>
+      </div>
+      <div class="soc-bar-track">
+        <div class="soc-bar-fill green" id="bat1-soc-bar" style="width:72%"></div>
+      </div>
+    </div>
+
+    <!-- Battery 2 Card -->
+    <div class="battery-card" id="bat2-card">
+      <div class="bat-header">
+        <span class="bat-label">BATTERY 2</span>
+        <span class="online-chip" id="bat2-status">ONLINE</span>
+      </div>
+      <div class="bat-body">
+        <div class="bat-icon-wrap" id="bat2-icon">
+          <div class="bat-icon blue-bat">
+            <svg viewBox="0 0 60 110" width="72" height="110" xmlns="http://www.w3.org/2000/svg">
+              <rect x="18" y="2" width="24" height="8" rx="3" fill="#00d4ff" opacity="0.6"/>
+              <rect x="4" y="10" width="52" height="96" rx="7" fill="none" stroke="#00d4ff" stroke-width="2.5"/>
+              <clipPath id="fill2"><rect x="6" y="12" width="48" height="92" rx="5"/></clipPath>
+              <rect id="bat2-fill-rect" x="6" y="12" width="48" height="92" rx="5"
+                fill="url(#cyanGrad)" clip-path="url(#fill2)"
+                transform-origin="6 104"
+                style="transform: scaleY(0.48)"/>
+              <defs>
+                <linearGradient id="cyanGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#00d4ff" stop-opacity="0.9"/>
+                  <stop offset="100%" stop-color="#00d4ff" stop-opacity="0.3"/>
+                </linearGradient>
+              </defs>
+              <text id="bat2-soc-icon" x="30" y="70" text-anchor="middle" dominant-baseline="middle"
+                font-family="'Rajdhani', sans-serif" font-size="20" font-weight="700" fill="white">48%</text>
+              <text x="30" y="42" text-anchor="middle" dominant-baseline="middle"
+                font-size="18" fill="white" opacity="0.7">&#9889;</text>
+            </svg>
+          </div>
+        </div>
+        <div class="bat-metrics">
+          <div class="metric-row">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#7a8fa6" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            <span class="metric-label">VOLTAGE</span>
+            <span class="metric-value cyan" id="bat2-voltage">12.09V</span>
+          </div>
+          <div class="metric-row">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#7a8fa6" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+            <span class="metric-label">CURRENT</span>
+            <span class="metric-value cyan" id="bat2-current">-0.48A</span>
+          </div>
+          <div class="metric-row">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#7a8fa6" stroke-width="2"><path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"/></svg>
+            <span class="metric-label">TEMP</span>
+            <span class="metric-value cyan" id="bat2-temp">38.3°C</span>
+          </div>
+          <div class="metric-row">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#7a8fa6" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+            <span class="metric-label">HEALTH</span>
+            <span class="metric-value cyan" id="bat2-health">Good</span>
+          </div>
+        </div>
+      </div>
+      <div class="soc-bar-wrap">
+        <span class="soc-bar-label">SOC PROGRESS</span>
+        <span class="soc-bar-pct cyan" id="bat2-soc-pct">48%</span>
+      </div>
+      <div class="soc-bar-track">
+        <div class="soc-bar-fill cyan" id="bat2-soc-bar" style="width:48%"></div>
+      </div>
+    </div>
+
+    <!-- System Status -->
+    <div class="system-status-card">
+      <p class="section-label">SYSTEM STATUS</p>
+      <div class="shield-wrap">
+        <div class="shield-ring">
+          <svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="#0ffa9c" stroke-width="1.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        </div>
+      </div>
+      <p class="system-label-sub">BMS INTEGRITY</p>
+      <h2 class="system-value" id="system-integrity">NORMAL</h2>
+    </div>
+  </section>
+
+  <!-- ── ALERTS + OPERATION MODE ── -->
+  <section class="bottom-strip">
+    <div class="alerts-card">
+      <p class="section-label">SYSTEM ALERTS</p>
+      <div class="alerts-grid">
+        <div class="alert-item" id="alert-overcharge">
+          <div class="alert-icon ok">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0ffa9c" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+          </div>
+          <span>OVER CHARGING</span>
+        </div>
+        <div class="alert-item" id="alert-overdischarge">
+          <div class="alert-icon ok">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0ffa9c" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+          </div>
+          <span>OVER DISCHARGING</span>
+        </div>
+        <div class="alert-item" id="alert-overcurrent">
+          <div class="alert-icon ok">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0ffa9c" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+          </div>
+          <span>OVER CURRENT</span>
+        </div>
+        <div class="alert-item" id="alert-hightemp">
+          <div class="alert-icon ok">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0ffa9c" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+          </div>
+          <span>HIGH TEMP FAULT</span>
+        </div>
+      </div>
+    </div>
+    <div class="opmode-card">
+      <p class="section-label">OPERATION MODE <span class="live-badge">LIVE_METRIC</span></p>
+      <div class="opmode-inner">
+        <div class="opmode-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#a855f7" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 8 12 12 14 14"/></svg>
+        </div>
+        <div>
+          <p class="opmode-sub">LOAD ACTIVE</p>
+          <h2 class="opmode-value" id="operation-mode">DISCHARGING</h2>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── SOC VS TIME CHART ── -->
+  <section class="chart-section">
+    <div class="chart-card">
+      <div class="chart-header">
+        <span class="section-label">SOC VS TIME GRAPH</span>
+        <span class="chart-badge">SOC (%)</span>
+      </div>
+      <div class="chart-wrap">
+        <canvas id="socChart"></canvas>
+      </div>
+      <div class="chart-legend">
+        <span class="legend-dot green-dot"></span><span>Battery 1 SOC</span>
+        <span class="legend-dot blue-dot"></span><span>Battery 2 SOC</span>
+      </div>
+    </div>
+
+    <!-- AI Model -->
+    <div class="ai-card">
+      <p class="section-label">AI MODEL</p>
+      <div class="ai-body">
+        <div class="ai-icon-box">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#a855f7" stroke-width="1.5"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.22 4.22l2.12 2.12M17.66 17.66l2.12 2.12M4.22 19.78l2.12-2.12M17.66 6.34l2.12-2.12"/></svg>
+          <span class="ai-dot"></span>
+        </div>
+        <div class="ai-info">
+          <p class="ai-label">BATTERY HEALTH</p>
+          <h2 class="ai-health" id="ai-health">GOOD</h2>
+          <p class="ai-pred" id="ai-prediction">PREDICTION: STABLE</p>
+          <p class="ai-risk" id="ai-risk">NO FAILURE RISK DETECTED</p>
+        </div>
+      </div>
+      <div class="confidence-wrap">
+        <p class="confidence-label">CONFIDENCE LEVEL <span class="confidence-pct purple" id="ai-confidence">98.4%</span></p>
+        <div class="confidence-track">
+          <div class="confidence-fill" id="ai-confidence-bar" style="width:98.4%"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── EVENT LOGS ── -->
+  <section class="logs-section">
+    <div class="logs-card">
+      <div class="logs-header">
+        <span class="section-label">EVENT LOGS</span>
+        <button class="audit-btn">AUDIT ALL</button>
+      </div>
+      <ul class="logs-list" id="event-logs"></ul>
+    </div>
+  </section>
+
+  <footer class="footer">SMART BMS © 2025 | AI BASED SMART DUAL BATTERY MANAGEMENT SYSTEM</footer>
+
+  <!-- Global SVG gradient defs -->
+  <svg width="0" height="0" style="position:absolute">
+    <defs>
+      <linearGradient id="redGrad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#ff6b6b" stop-opacity="0.9"/>
+        <stop offset="100%" stop-color="#ff6b6b" stop-opacity="0.3"/>
+      </linearGradient>
+      <linearGradient id="amberGrad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.9"/>
+        <stop offset="100%" stop-color="#f59e0b" stop-opacity="0.3"/>
+      </linearGradient>
+    </defs>
+  </svg>
+
+  <!-- Chart.js CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+
+  <!-- Firebase SDKs (ESM via CDN) -->
+  <script type="module">
+    // ============================================================
+    //  FIREBASE CONFIG  –  bmsai-1f045
+    // ============================================================
+    import { initializeApp }        from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+    import { getAuth, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+    const firebaseConfig = {
+      apiKey:            "AIzaSyDBIdumL7vQ-a0DrXC3qyccP4Yc8eHOv50",
+      authDomain:        "aibms-d043c.firebaseapp.com",
+      databaseURL:       "https://aibms-d043c-default-rtdb.firebaseio.com",
+      projectId:         "aibms-d043c",
+      storageBucket:     "aibms-d043c.firebasestorage.app",
+      messagingSenderId: "643298218784",
+      appId:             "1:643298218784:web:c7a30ccd20557c83887d45"
+    };
+
+    const app  = initializeApp(firebaseConfig);
+    const db   = getDatabase(app);
+    const auth = getAuth(app);
+
+    // ── DB Paths ──
+    const DB_PATHS = {
+      activeBattery:         "bms/system/activeBattery",
+      totalSoc:              "bms/system/totalSoc",
+      loadVoltage:           "bms/system/loadVoltage",
+      current:               "bms/system/current",
+      temperature:           "bms/system/temperature",
+      operationMode:         "bms/system/operationMode",
+      integrity:             "bms/system/integrity",
+      bat1_voltage:          "bms/battery1/voltage",
+      bat1_current:          "bms/battery1/current",
+      bat1_temp:             "bms/battery1/temp",
+      bat1_health:           "bms/battery1/health",
+      bat1_soc:              "bms/battery1/soc",
+      bat1_status:           "bms/battery1/status",
+      bat2_voltage:          "bms/battery2/voltage",
+      bat2_current:          "bms/battery2/current",
+      bat2_temp:             "bms/battery2/temp",
+      bat2_health:           "bms/battery2/health",
+      bat2_soc:              "bms/battery2/soc",
+      bat2_status:           "bms/battery2/status",
+      alert_overCharging:    "bms/alerts/overCharging",
+      alert_overDischarging: "bms/alerts/overDischarging",
+      alert_overCurrent:     "bms/alerts/overCurrent",
+      alert_highTempFault:   "bms/alerts/highTempFault",
+      ai_health:             "bms/ai/health",
+      ai_prediction:         "bms/ai/prediction",
+      ai_riskText:           "bms/ai/riskText",
+      ai_confidence:         "bms/ai/confidence",
+      eventLogs:             "bms/logs",
+    };
+
+    // ============================================================
+    //  DEMO / FALLBACK DATA
+    // ============================================================
+    const DEMO = {
+      activeBattery:         "Battery 1",
+      totalSoc:              99,
+      loadVoltage:           24.44,
+      current:               -1.88,
+      temperature:           31.5,
+      operationMode:         "DISCHARGING",
+      integrity:             "NORMAL",
+      bat1_voltage:          12.35,
+      bat1_current:          -1.36,
+      bat1_temp:             31.5,
+      bat1_health:           "Good",
+      bat1_soc:              72,
+      bat1_status:           "ONLINE",
+      bat2_voltage:          12.09,
+      bat2_current:          -0.48,
+      bat2_temp:             38.3,
+      bat2_health:           "Good",
+      bat2_soc:              48,
+      bat2_status:           "ONLINE",
+      alert_overCharging:    false,
+      alert_overDischarging: false,
+      alert_overCurrent:     false,
+      alert_highTempFault:   false,
+      ai_health:             "GOOD",
+      ai_prediction:         "STABLE",
+      ai_riskText:           "NO FAILURE RISK DETECTED",
+      ai_confidence:         98.4,
+      eventLogs: [
+        { message: "AUTH: PROTOCOL 7 SECURE",    level: "ok",   time: "10:20:15" },
+        { message: "UNIT 01: HANDSHAKE OK",       level: "ok",   time: "10:20:15" },
+        { message: "UNIT 02: HANDSHAKE OK",       level: "ok",   time: "10:20:16" },
+        { message: "THERMAL VARIANCE DETECTED",   level: "warn", time: "10:18:42" },
+        { message: "INTEGRITY CHECK: PASS",       level: "info", time: "10:17:30" },
+      ],
+    };
+
+    // ============================================================
+    //  CLOCK
+    // ============================================================
+    function updateClock() {
+      const now = new Date();
+      document.getElementById("current-time").textContent =
+        now.toLocaleTimeString("en-US", { hour12: true, hour: "2-digit", minute: "2-digit", second: "2-digit" });
+      document.getElementById("current-date").textContent =
+        now.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }).toUpperCase();
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    // ============================================================
+    //  FORMAT HELPERS
+    // ============================================================
+    const fmt = {
+      voltage:    v => `${Number(v).toFixed(2)}V`,
+      voltageKpi: v => `${Number(v).toFixed(2)} V`,
+      current:    v => `${Number(v).toFixed(2)}A`,
+      currentKpi: v => `${Number(v).toFixed(2)} A`,
+      temp:       v => `${Number(v).toFixed(1)}°C`,
+      soc:        v => `${Math.round(v)}%`,
+      pct:        v => `${Number(v).toFixed(1)}%`,
+    };
+
+    // ============================================================
+    //  DOM UPDATERS
+    // ============================================================
+    function updateAll(data) {
+      set("kpi-active-battery", data.activeBattery);
+      set("kpi-total-soc",      fmt.soc(data.totalSoc));
+      set("kpi-load-voltage",   fmt.voltageKpi(data.loadVoltage));
+      set("kpi-current",        fmt.currentKpi(data.current));
+      set("kpi-temperature",    fmt.temp(data.temperature));
+      set("kpi-current-status", data.current < 0 ? "DISCHARGING" : "CHARGING");
+      updateSocRing(data.totalSoc);
+      updateBatteryIcon("bat1-fill-rect", "bat1-soc-icon", data.bat1_soc, true);
+      updateBatteryIcon("bat2-fill-rect", "bat2-soc-icon", data.bat2_soc, false);
+
+      set("bat1-voltage",  fmt.voltage(data.bat1_voltage));
+      set("bat1-current",  fmt.current(data.bat1_current));
+      set("bat1-temp",     fmt.temp(data.bat1_temp));
+      set("bat1-health",   data.bat1_health);
+      set("bat1-soc-pct",  fmt.soc(data.bat1_soc));
+      setWidth("bat1-soc-bar", data.bat1_soc);
+      setChip("bat1-status", data.bat1_status);
+
+      set("bat2-voltage",  fmt.voltage(data.bat2_voltage));
+      set("bat2-current",  fmt.current(data.bat2_current));
+      set("bat2-temp",     fmt.temp(data.bat2_temp));
+      set("bat2-health",   data.bat2_health);
+      set("bat2-soc-pct",  fmt.soc(data.bat2_soc));
+      setWidth("bat2-soc-bar", data.bat2_soc);
+      setChip("bat2-status", data.bat2_status);
+
+      set("system-integrity", data.integrity);
+      set("operation-mode",   data.operationMode);
+
+      setAlert("alert-overcharge",    data.alert_overCharging);
+      setAlert("alert-overdischarge", data.alert_overDischarging);
+      setAlert("alert-overcurrent",   data.alert_overCurrent);
+      setAlert("alert-hightemp",      data.alert_highTempFault);
+
+      set("ai-health",      data.ai_health);
+      set("ai-prediction",  `PREDICTION: ${data.ai_prediction}`);
+      set("ai-risk",        data.ai_riskText);
+      set("ai-confidence",  fmt.pct(data.ai_confidence));
+      setWidth("ai-confidence-bar", data.ai_confidence);
+
+      if (window.updateChart) window.updateChart(data.bat1_soc, data.bat2_soc);
+      renderLogs(data.eventLogs);
+    }
+
+    function set(id, val) {
+      const el = document.getElementById(id);
+      if (el) el.textContent = val;
+    }
+    function setWidth(id, pct) {
+      const el = document.getElementById(id);
+      if (el) el.style.width = `${Math.min(100, Math.max(0, pct))}%`;
+    }
+    function setChip(id, status) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.textContent = status;
+      el.className = status === "ONLINE" ? "online-chip" : "online-chip offline";
+    }
+    function setAlert(id, isFault) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const iconEl = el.querySelector(".alert-icon");
+      if (!iconEl) return;
+      if (isFault) {
+        iconEl.className = "alert-icon err";
+        iconEl.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ff6b6b" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`;
+      } else {
+        iconEl.className = "alert-icon ok";
+        iconEl.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0ffa9c" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>`;
+      }
+    }
+    function renderLogs(logs) {
+      const ul = document.getElementById("event-logs");
+      if (!ul || !logs) return;
+      const entries = Array.isArray(logs)
+        ? logs
+        : Object.values(logs).reverse().slice(0, 10);
+      ul.innerHTML = entries.map(e => `
+        <li class="log-item">
+          <span class="log-dot ${e.level || 'ok'}"></span>
+          <span>${e.message}</span>
+          <span class="log-time">[${e.time || "--:--:--"}]</span>
+        </li>
+      `).join("");
+    }
+    function updateSocRing(soc) {
+      const circle = document.getElementById("soc-circle");
+      if (!circle) return;
+      const circumference = 2 * Math.PI * 15;
+      circle.setAttribute("stroke-dasharray", `${circumference * (soc / 100)} ${circumference}`);
+    }
+    function updateBatteryIcon(rectId, textId, soc, isGreen) {
+      const rect = document.getElementById(rectId);
+      const text = document.getElementById(textId);
+      const pct  = Math.min(100, Math.max(0, soc));
+      if (rect) {
+        rect.style.transform = `scaleY(${pct / 100})`;
+        if (pct <= 20)      rect.setAttribute("fill", "url(#redGrad)");
+        else if (pct <= 40) rect.setAttribute("fill", "url(#amberGrad)");
+        else                rect.setAttribute("fill", isGreen ? "url(#greenGrad)" : "url(#cyanGrad)");
+      }
+      if (text) text.textContent = `${Math.round(pct)}%`;
+    }
+
+    // ============================================================
+    //  FIREBASE LISTENERS
+    // ============================================================
+    let liveData = { ...DEMO };
+
+    function attachListeners() {
+      // Listen to every scalar path
+      Object.entries(DB_PATHS).forEach(([key, path]) => {
+        if (key === "eventLogs") return;
+        onValue(ref(db, path), (snap) => {
+          liveData[key] = snap.val() ?? DEMO[key];
+          updateAll(liveData);
+        });
+      });
+
+      // Event logs
+      onValue(ref(db, DB_PATHS.eventLogs), (snap) => {
+        const val = snap.val();
+        liveData.eventLogs = val
+          ? Object.values(val).reverse().slice(0, 10)
+          : DEMO.eventLogs;
+        renderLogs(liveData.eventLogs);
+      });
+
+      // Auth — show user email in nav
+      onAuthStateChanged(auth, (user) => {
+        const emailEl = document.getElementById("user-email");
+        if (emailEl && user) emailEl.textContent = user.email;
+      });
+    }
+
+    // ============================================================
+    //  DEMO SIMULATION (small random drift, runs if Firebase
+    //  returns no data after 5s — keeps UI alive in offline mode)
+    // ============================================================
+    let firebaseReceived = false;
+
+    function startDemoSimulation() {
+      setInterval(() => {
+        if (firebaseReceived) return; // stop once real data flows
+        liveData.bat1_voltage  = +(liveData.bat1_voltage  + (Math.random() - 0.5) * 0.02).toFixed(2);
+        liveData.bat2_voltage  = +(liveData.bat2_voltage  + (Math.random() - 0.5) * 0.02).toFixed(2);
+        liveData.bat1_current  = +(liveData.bat1_current  + (Math.random() - 0.5) * 0.05).toFixed(2);
+        liveData.bat2_current  = +(liveData.bat2_current  + (Math.random() - 0.5) * 0.05).toFixed(2);
+        liveData.bat1_temp     = +(liveData.bat1_temp     + (Math.random() - 0.5) * 0.1).toFixed(1);
+        liveData.bat2_temp     = +(liveData.bat2_temp     + (Math.random() - 0.5) * 0.1).toFixed(1);
+        liveData.loadVoltage   = +(liveData.loadVoltage   + (Math.random() - 0.5) * 0.05).toFixed(2);
+        liveData.current       = +(liveData.current       + (Math.random() - 0.5) * 0.05).toFixed(2);
+        liveData.temperature   = +(liveData.temperature   + (Math.random() - 0.5) * 0.05).toFixed(1);
+        liveData.ai_confidence = Math.min(100, Math.max(90, +(liveData.ai_confidence + (Math.random() - 0.5) * 0.2).toFixed(1)));
+        updateAll(liveData);
+      }, 2000);
+    }
+
+    // ============================================================
+    //  LOGOUT
+    // ============================================================
+    window.handleLogout = function () {
+      signOut(auth).then(() => {
+        window.location.href = "login.html";
+      }).catch(err => {
+        alert("Logout failed: " + err.message);
+      });
+    };
+
+    // ============================================================
+    //  BOOT
+    // ============================================================
+    window.addEventListener("load", () => {
+      updateAll(DEMO);         // render immediately with demo data
+      attachListeners();       // attach Firebase real-time listeners
+      setTimeout(() => {
+        if (!firebaseReceived) startDemoSimulation(); // fallback after 5s
+      }, 5000);
+    });
+
+  </script>
+
+  <!-- Chart Setup (inline, was chart-setup.js) -->
+  <script>
+  (function () {
+    const MAX_POINTS = 30;
+    const labels    = [];
+    const bat1Data  = [];
+    const bat2Data  = [];
+
+    // Pre-fill with dummy history
+    for (let i = MAX_POINTS; i > 0; i--) {
+      const d = new Date(Date.now() - i * 10000);
+      labels.push(d.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", hour12: false }));
+      bat1Data.push(72);
+      bat2Data.push(48);
+    }
+
+    const ctx = document.getElementById("socChart");
+    if (!ctx) return;
+
+    const chart = new Chart(ctx, {
+      type: "line",
+      data: {
+        labels,
+        datasets: [
+          {
+            label: "Battery 1 SOC",
+            data: bat1Data,
+            borderColor: "#0ffa9c",
+            backgroundColor: "rgba(15,250,156,0.15)",
+            fill: true, tension: 0.4, pointRadius: 0, borderWidth: 2,
+          },
+          {
+            label: "Battery 2 SOC",
+            data: bat2Data,
+            borderColor: "#00d4ff",
+            backgroundColor: "rgba(0,212,255,0.10)",
+            fill: true, tension: 0.4, pointRadius: 0, borderWidth: 2,
+          },
+        ],
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        animation: { duration: 300 },
+        interaction: { mode: "index", intersect: false },
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            backgroundColor: "#0c1422", borderColor: "#1a2740", borderWidth: 1,
+            titleColor: "#7a8fa6", bodyColor: "#e8f0fe",
+            titleFont: { family: "'Share Tech Mono'" },
+            bodyFont:  { family: "'Share Tech Mono'" },
+          },
+        },
+        scales: {
+          x: {
+            grid: { color: "#1a2740" },
+            ticks: { color: "#4a6280", font: { family: "'Share Tech Mono'", size: 9 }, maxTicksLimit: 8 },
+            title: { display: true, text: "TIME (HH:MM)", color: "#4a6280", font: { family: "'Share Tech Mono'", size: 9 } },
+          },
+          y: {
+            min: 0, max: 100,
+            grid: { color: "#1a2740" },
+            ticks: { color: "#4a6280", font: { family: "'Share Tech Mono'", size: 9 }, stepSize: 25 },
+            title: { display: true, text: "SOC (%)", color: "#4a6280", font: { family: "'Share Tech Mono'", size: 9 } },
+          },
+        },
+      },
+    });
+
+    window.updateChart = function (bat1Soc, bat2Soc) {
+      const now   = new Date();
+      const label = now.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", hour12: false });
+      labels.push(label);
+      bat1Data.push(bat1Soc);
+      bat2Data.push(bat2Soc);
+      if (labels.length > MAX_POINTS) { labels.shift(); bat1Data.shift(); bat2Data.shift(); }
+      chart.update("none");
+    };
+  })();
+  </script>
+
+</body>
+</html>
